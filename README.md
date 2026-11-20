@@ -1,16 +1,31 @@
-# React + Vite
+# UniRide AUTH – Frontend (Team 9)
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Software Engineering 2 (2026–2027) – React frontend για το UniRide AUTH,
+πλατφόρμα carpooling για τα μέλη του ΑΠΘ.
 
-Currently, two official plugins are available:
+## Τεχνολογίες
+- React + Vite
+- React Router
+- ESLint
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Οθόνες
+| Route | Οθόνη | Mockups |
+|---|---|---|
+| `/search` | Αναζήτηση διαδρομών | M-4, M-6 |
+| `/rides/:rideId` | Λεπτομέρειες διαδρομής & αίτημα συμμετοχής | M-4, M-5 |
+| `/rides/new` | Δημοσίευση διαδρομής | M-1, M-2, M-3 |
+| `/rides/:rideId/rate` | Αξιολόγηση οδηγού | M-7, M-8, M-9 |
 
-## React Compiler
+## Εκτέλεση
+Απαιτείται Node.js 20.19+ και το backend (`se2_backend_team9`) σε λειτουργία.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```
+npm install
+copy .env.example .env      # Linux/macOS: cp .env.example .env
+npm run dev                 # http://localhost:5173
+```
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Μεταβλητές περιβάλλοντος
+| Όνομα | Περιγραφή | Default |
+|---|---|---|
+| `VITE_API_URL` | Base URL του backend API | `http://localhost:5000/api/v1` |
