@@ -64,7 +64,7 @@ function RateRide({ rideId }) {
     );
   }
 
-  const firstName = driver.fullName.split(' ')[0];
+  const firstName = driver.fullName ? driver.fullName.split(' ')[0] : driver.firstName || 'Driver';
   const { route, car } = ride;
 
   if (currentUser.userId === ride.driverId) {
@@ -86,11 +86,11 @@ function RateRide({ rideId }) {
       <form className="card form" onSubmit={handleSubmit}>
         <div className="driver">
           <span className="avatar" aria-hidden="true">
-            {driver.fullName.charAt(0)}
+            {(driver.fullName ? driver.fullName.charAt(0) : driver.firstName?.charAt(0)) || '?'}
           </span>
           <div>
             <p className="driver-name">
-              {driver.fullName}{' '}
+              {driver.fullName || `${driver.firstName || ''} ${driver.lastName || ''}`.trim() || 'Driver'}{' '}
               {driver.averageRating != null && (
                 <span className="rating">★ {driver.averageRating.toFixed(1)}</span>
               )}
