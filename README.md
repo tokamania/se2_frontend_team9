@@ -6,6 +6,7 @@ Software Engineering 2 (2026–2027) – React frontend για το UniRide AUTH
 ## Τεχνολογίες
 - React + Vite
 - React Router
+- Axios (κλήσεις στο backend, βλ. `src/api/README.md`)
 - ESLint
 
 ## Οθόνες
@@ -29,3 +30,4 @@ npm run dev                 # http://localhost:5173
 | Όνομα | Περιγραφή | Default |
 |---|---|---|
 | `VITE_API_URL` | Base URL του backend API | `http://localhost:5000/api/v1` |
+| `VITE_DEV_USER_ID` | Mock χρήστης για development (header `x-user-id`). `3` = επιβάτης, `1` = οδηγός | `3` |

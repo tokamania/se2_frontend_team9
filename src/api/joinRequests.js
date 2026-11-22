@@ -15,6 +15,6 @@ import { ApiError } from './apiError.js';
  */
 export async function createJoinRequest(rideId, data = {}) {
   const res = await bookingApi.createJoinRequest(rideId, data);
-  if (!res.success) throw new ApiError(res.error);
+  if (!res.success) throw new ApiError(res.error, res.status, res.code);
   return res.data;
 }

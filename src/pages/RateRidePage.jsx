@@ -45,8 +45,8 @@ function RateRide({ rideId }) {
       });
       setModal({ type: 'success' });
     } catch (err) {
-      // 400 = rejected input, e.g. comment against community guidelines (M-8).
-      if (err.status === 400) setModal({ type: 'blocked', message: err.message });
+      // 422 = comment blocked by community guidelines (Swagger POST /ratings, mockup M-8).
+      if (err.status === 422) setModal({ type: 'blocked', message: err.message });
       else setSubmitError(err.message);
     } finally {
       setIsSubmitting(false);

@@ -1,42 +1,49 @@
-# src/api – API layer (contract for F3)
+# src/api – API layer
 
-Τα components καλούν **μόνο** τις συναρτήσεις αυτού του φακέλου, ποτέ το Axios απευθείας.
-Προς το παρόν οι συναρτήσεις επιστρέφουν mock δεδομένα (`mock/`), ώστε να φτιαχτούν οι οθόνες (F2)
-πριν υπάρξει η σύνδεση με το backend.
+Όλη η επικοινωνία με το backend περνάει από αυτόν τον φάκελο. Τα components και οι σελίδες
+**δεν** καλούν ποτέ το Axios απευθείας.
 
-## Τι πρέπει να κάνει το F3
+## Επίπεδα
 
-1. `npm install axios`
-2. Ένα Axios instance (π.χ. `src/api/client.js`) με `baseURL: import.meta.env.VITE_API_URL`
-   και header `x-user-id: import.meta.env.VITE_DEV_USER_ID` (το backend auth middleware τον διαβάζει·
-   χωρίς αυτόν θεωρεί ότι είμαστε ο χρήστης 1).
-3. Σε κάθε αρχείο, αλλάζει **μόνο το σώμα** των συναρτήσεων. Τα ονόματα, οι παράμετροι
-   και οι τιμές επιστροφής μένουν ίδια, ώστε να μη χρειαστεί αλλαγή στα components.
-4. Σβήνεται ο φάκελος `mock/`.
+```
+pages / hooks / context
+        │  καλούν
+        ▼
+rides.js · users.js · joinRequests.js · ratings.js   ← adapters: επιστρέφουν `data`, πετάνε ApiError
+        │
+        ▼
+rideApi.js · userApi.js · bookingApi.js              ← services: ένα function ανά endpoint, επιστρέφουν { success, data, error, status, code }
+        │
+        ▼
+apiClient.js                                         ← Axios instance: baseURL, headers (x-user-id), timeout
+```
 
-## Κανόνες επιστροφής
+- **`apiClient.js`**: `baseURL = VITE_API_URL` και header `X-User-Id = VITE_DEV_USER_ID`
+  (το backend auth middleware τον διαβάζει· χωρίς αυτόν θεωρεί ότι είμαστε ο χρήστης 1).
+- **`errorResult.js`**: μετατρέπει ένα σφάλμα του Axios σε `{ success: false, error, status, code }`,
+  κρατώντας τον HTTP κωδικό και το `error.code` του backend.
+- **`apiError.js`**: η κλάση `ApiError(message, status, code)` που πιάνουν οι σελίδες.
 
-Το backend απαντά με `{ success, data, error, message }`.
+## Κανόνες σφαλμάτων
 
-- **Επιτυχία:** η συνάρτηση επιστρέφει το `data` (όχι ολόκληρο το envelope).
-- **Αποτυχία:** η συνάρτηση πετάει `ApiError(message, status, code)` από το `apiError.js`,
-  με `message` = το `message` του backend, `status` = HTTP status, `code` = `error.code`.
-  Αν δεν υπάρχει απάντηση (backend κλειστό), `ApiError('Cannot reach the server', 0, 'NETWORK_ERROR')`.
-
-## Συναρτήσεις
-
-| Αρχείο | Συνάρτηση | Endpoint | Επιστρέφει |
+| Περίπτωση | `status` | `code` | Τι κάνει το UI |
 |---|---|---|---|
-| `rides.js` | `searchRides(filters)` | `GET /rides/search` | `{ count, results }` |
-| `rides.js` | `getRideById(rideId)` | `GET /rides/{rideId}` | `Ride` |
-| `rides.js` | `createRide(rideData)` | `POST /rides` | `Ride` |
-| `rides.js` | `updateRide(rideId, updates)` | `PUT /rides/{rideId}` | `Ride` |
-| `rides.js` | `deleteRide(rideId)` | `DELETE /rides/{rideId}` | τίποτα (204) |
-| `joinRequests.js` | `createJoinRequest(rideId, data)` | `POST /rides/{rideId}/join-requests` | `JoinRequest` |
-| `ratings.js` | `createRating(data)` | `POST /ratings` | `Rating` |
-| `users.js` | `getCurrentUser()` | `GET /users/me` | `User` |
-| `users.js` | `getUserById(userId)` | `GET /users/{userId}` | `PublicUser` |
+| Σφάλμα από το backend | HTTP status (400, 403, 404, 409, 422) | `error.code` του backend | δείχνει το `message` του backend |
+| `POST /ratings` με απαγορευμένο σχόλιο | **422** | `UNPROCESSABLE_ENTITY` | popup "Submission Blocked" (M-8) |
+| Backend κλειστό / χωρίς απάντηση | `0` | `NETWORK_ERROR` | "Cannot reach the server. Is the backend running?" |
 
-Τα σχήματα (`Ride`, `JoinRequest`, ...) είναι αυτά του `docs/swagger.json` στο backend.
+## Endpoints που χρησιμοποιούν οι οθόνες
 
-**Εκκρεμούν στο backend (B4):** `POST /rides/{rideId}/join-requests`, `POST /ratings`, `GET /users/{userId}`.
+| Adapter | Endpoint | Οθόνη |
+|---|---|---|
+| `searchRides(filters)` | `GET /rides/search` | Αναζήτηση |
+| `getRideById(rideId)` | `GET /rides/{rideId}` | Λεπτομέρειες, Αξιολόγηση |
+| `createRide(rideData)` | `POST /rides` | Δημοσίευση |
+| `deleteRide(rideId)` | `DELETE /rides/{rideId}` | Λεπτομέρειες (ακύρωση από τον οδηγό) |
+| `getCurrentUser()` | `GET /users/me` | Λεπτομέρειες, Αξιολόγηση |
+| `getUserById(userId)` | `GET /users/{userId}` | Λεπτομέρειες, Αξιολόγηση (στοιχεία οδηγού) |
+| `createJoinRequest(rideId)` | `POST /rides/{rideId}/join-requests` | Λεπτομέρειες |
+| `createRating(data)` | `POST /ratings` | Αξιολόγηση |
+
+Τα services (`rideApi.js`, `userApi.js`, `bookingApi.js`) καλύπτουν και άλλα endpoints του backend
+(π.χ. `updateRide`, favourite routes, notifications) για μελλοντική χρήση.

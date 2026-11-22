@@ -13,7 +13,7 @@ import { ApiError } from './apiError.js';
  */
 export async function getCurrentUser() {
   const res = await userApi.getMyProfile();
-  if (!res.success) throw new ApiError(res.error);
+  if (!res.success) throw new ApiError(res.error, res.status, res.code);
   return res.data;
 }
 
@@ -25,6 +25,6 @@ export async function getCurrentUser() {
  */
 export async function getUserById(userId) {
   const res = await userApi.getUserById(userId);
-  if (!res.success) throw new ApiError(res.error);
+  if (!res.success) throw new ApiError(res.error, res.status, res.code);
   return res.data;
 }

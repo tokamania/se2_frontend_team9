@@ -75,8 +75,16 @@ export default function SearchRidesPage() {
       time: form.time,
     };
     if (form.womenOnly) params.womenOnly = 'true';
-    setSearchParams(params);
-    setRefreshCount((n) => n + 1); // re-run even if the criteria are unchanged
+
+    // Change only ONE thing per submit, otherwise the effect runs twice
+    // (once with the old URL, once with the new one):
+    // - new criteria → update the URL (the effect reacts to it)
+    // - same criteria → the URL would not change, so bump the counter to search again
+    if (new URLSearchParams(params).toString() === query) {
+      setRefreshCount((n) => n + 1);
+    } else {
+      setSearchParams(params);
+    }
   }
 
   const rides = result.key === requestKey ? result.data?.results : null;

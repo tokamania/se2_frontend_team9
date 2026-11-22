@@ -5,15 +5,7 @@
  */
 
 import apiClient from './apiClient.js';
-
-/**
- * Standard helper to extract error message from Axios response or Error object.
- * @param {Error} error
- * @returns {string} Human-readable error message
- */
-const getErrorMessage = (error) => {
-  return error.response?.data?.message || error.response?.data?.error?.message || error.message || 'An unknown error occurred';
-};
+import { toErrorResult } from './errorResult.js';
 
 /**
  * Submits a new join request for a ride as a passenger.
@@ -24,7 +16,7 @@ const getErrorMessage = (error) => {
  * @param {Object} [requestData={}] - Request payload
  * @param {number} [requestData.pickupWaypointIndex=0] - Pickup stop index
  * @param {string} [requestData.message] - Note to driver
- * @returns {Promise<{ success: boolean, data: Object|null, error: string|null, message?: string }>} Standardized response envelope
+ * @returns {Promise<{ success: boolean, data: Object|null, error: string|null, status?: number, code?: string, message?: string }>} Standardized response envelope
  */
 export const createJoinRequest = async (rideId, requestData = {}) => {
   try {
@@ -36,11 +28,7 @@ export const createJoinRequest = async (rideId, requestData = {}) => {
       message: response.data.message || 'Join request submitted successfully',
     };
   } catch (error) {
-    return {
-      success: false,
-      data: null,
-      error: getErrorMessage(error),
-    };
+    return toErrorResult(error);
   }
 };
 
@@ -50,7 +38,7 @@ export const createJoinRequest = async (rideId, requestData = {}) => {
  *
  * @async
  * @param {number|string} rideId - Unique ride ID
- * @returns {Promise<{ success: boolean, data: Array<Object>|null, error: string|null, message?: string }>} Standardized response envelope
+ * @returns {Promise<{ success: boolean, data: Array<Object>|null, error: string|null, status?: number, code?: string, message?: string }>} Standardized response envelope
  */
 export const getJoinRequestsForRide = async (rideId) => {
   try {
@@ -62,11 +50,7 @@ export const getJoinRequestsForRide = async (rideId) => {
       message: response.data.message || 'Join requests retrieved successfully',
     };
   } catch (error) {
-    return {
-      success: false,
-      data: null,
-      error: getErrorMessage(error),
-    };
+    return toErrorResult(error);
   }
 };
 
@@ -77,7 +61,7 @@ export const getJoinRequestsForRide = async (rideId) => {
  * @async
  * @param {number|string} requestId - Unique join request ID
  * @param {'ACCEPTED'|'REJECTED'} status - Decision status
- * @returns {Promise<{ success: boolean, data: Object|null, error: string|null, message?: string }>} Standardized response envelope
+ * @returns {Promise<{ success: boolean, data: Object|null, error: string|null, status?: number, code?: string, message?: string }>} Standardized response envelope
  */
 export const updateJoinRequestStatus = async (requestId, status) => {
   try {
@@ -89,11 +73,7 @@ export const updateJoinRequestStatus = async (requestId, status) => {
       message: response.data.message || 'Join request status updated',
     };
   } catch (error) {
-    return {
-      success: false,
-      data: null,
-      error: getErrorMessage(error),
-    };
+    return toErrorResult(error);
   }
 };
 
@@ -103,7 +83,7 @@ export const updateJoinRequestStatus = async (requestId, status) => {
  *
  * @async
  * @param {number|string} requestId - Unique join request ID
- * @returns {Promise<{ success: boolean, data: null, error: string|null, message?: string }>} Standardized response envelope
+ * @returns {Promise<{ success: boolean, data: null, error: string|null, status?: number, code?: string, message?: string }>} Standardized response envelope
  */
 export const cancelJoinRequest = async (requestId) => {
   try {
@@ -115,11 +95,7 @@ export const cancelJoinRequest = async (requestId) => {
       message: response.data.message || 'Join request canceled successfully',
     };
   } catch (error) {
-    return {
-      success: false,
-      data: null,
-      error: getErrorMessage(error),
-    };
+    return toErrorResult(error);
   }
 };
 
@@ -133,7 +109,7 @@ export const cancelJoinRequest = async (requestId) => {
  * @param {number} [ratingData.rideId] - Ride ID
  * @param {number} ratingData.stars - Score from 1 to 5
  * @param {string} [ratingData.comment] - Review comment text (subject to community guideline checks)
- * @returns {Promise<{ success: boolean, data: Object|null, error: string|null, message?: string }>} Standardized response envelope
+ * @returns {Promise<{ success: boolean, data: Object|null, error: string|null, status?: number, code?: string, message?: string }>} Standardized response envelope
  */
 export const createRating = async (ratingData) => {
   try {
@@ -145,11 +121,7 @@ export const createRating = async (ratingData) => {
       message: response.data.message || 'Rating submitted successfully',
     };
   } catch (error) {
-    return {
-      success: false,
-      data: null,
-      error: getErrorMessage(error),
-    };
+    return toErrorResult(error);
   }
 };
 
@@ -160,7 +132,7 @@ export const createRating = async (ratingData) => {
  * @async
  * @param {number|string} userId - User ID
  * @param {Object} [params] - Query pagination parameters { page, pageSize }
- * @returns {Promise<{ success: boolean, data: Array<Object>|null, error: string|null, message?: string }>} Standardized response envelope
+ * @returns {Promise<{ success: boolean, data: Array<Object>|null, error: string|null, status?: number, code?: string, message?: string }>} Standardized response envelope
  */
 export const getUserRatings = async (userId, params = {}) => {
   try {
@@ -172,11 +144,7 @@ export const getUserRatings = async (userId, params = {}) => {
       message: response.data.message || 'User ratings retrieved successfully',
     };
   } catch (error) {
-    return {
-      success: false,
-      data: null,
-      error: getErrorMessage(error),
-    };
+    return toErrorResult(error);
   }
 };
 
@@ -185,7 +153,7 @@ export const getUserRatings = async (userId, params = {}) => {
  * GET /users/me/notifications
  *
  * @async
- * @returns {Promise<{ success: boolean, data: Array<Object>|null, error: string|null, message?: string }>} Standardized response envelope
+ * @returns {Promise<{ success: boolean, data: Array<Object>|null, error: string|null, status?: number, code?: string, message?: string }>} Standardized response envelope
  */
 export const getMyNotifications = async () => {
   try {
@@ -197,10 +165,6 @@ export const getMyNotifications = async () => {
       message: response.data.message || 'Notifications retrieved successfully',
     };
   } catch (error) {
-    return {
-      success: false,
-      data: null,
-      error: getErrorMessage(error),
-    };
+    return toErrorResult(error);
   }
 };

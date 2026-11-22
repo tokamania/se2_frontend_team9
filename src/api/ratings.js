@@ -14,6 +14,6 @@ import { ApiError } from './apiError.js';
  */
 export async function createRating(data) {
   const res = await bookingApi.createRating(data);
-  if (!res.success) throw new ApiError(res.error);
+  if (!res.success) throw new ApiError(res.error, res.status, res.code);
   return res.data;
 }
