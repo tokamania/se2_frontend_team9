@@ -5,15 +5,7 @@
  */
 
 import apiClient from './apiClient.js';
-
-/**
- * Standard helper to extract error message from Axios response or Error object.
- * @param {Error} error
- * @returns {string} Human-readable error message
- */
-const getErrorMessage = (error) => {
-  return error.response?.data?.message || error.response?.data?.error?.message || error.message || 'An unknown error occurred';
-};
+import { toErrorResult } from './errorResult.js';
 
 /**
  * Publishes a new campus ride.
@@ -29,7 +21,7 @@ const getErrorMessage = (error) => {
  * @param {boolean} [rideData.womenOnly=false] - Only women passengers allowed
  * @param {boolean} [rideData.smokingAllowed=false] - Smoking policy
  * @param {boolean} [rideData.petsAllowed=false] - Pets policy
- * @returns {Promise<{ success: boolean, data: Object|null, error: string|null, message?: string }>} Standardized response envelope
+ * @returns {Promise<{ success: boolean, data: Object|null, error: string|null, status?: number, code?: string, message?: string }>} Standardized response envelope
  */
 export const createRide = async (rideData) => {
   try {
@@ -41,11 +33,7 @@ export const createRide = async (rideData) => {
       message: response.data.message || 'Ride created successfully',
     };
   } catch (error) {
-    return {
-      success: false,
-      data: null,
-      error: getErrorMessage(error),
-    };
+    return toErrorResult(error);
   }
 };
 
@@ -60,7 +48,7 @@ export const createRide = async (rideData) => {
  * @param {string} [filters.arrivalTime] - Target arrival ISO date-time string
  * @param {string} [filters.date] - Date string (YYYY-MM-DD)
  * @param {boolean} [filters.womenOnly] - Filter for women-only rides
- * @returns {Promise<{ success: boolean, data: { count: number, results: Array<Object> }|null, error: string|null, message?: string }>} Standardized response envelope
+ * @returns {Promise<{ success: boolean, data: { count: number, results: Array<Object> }|null, error: string|null, status?: number, code?: string, message?: string }>} Standardized response envelope
  */
 export const searchRides = async (filters = {}) => {
   try {
@@ -72,11 +60,7 @@ export const searchRides = async (filters = {}) => {
       message: response.data.message || 'Search completed successfully',
     };
   } catch (error) {
-    return {
-      success: false,
-      data: null,
-      error: getErrorMessage(error),
-    };
+    return toErrorResult(error);
   }
 };
 
@@ -90,7 +74,7 @@ export const searchRides = async (filters = {}) => {
  * @param {string} [params.destination] - Ending point
  * @param {number} [params.passengers=1] - Number of passengers sharing the cost
  * @param {number} [params.distanceKm] - Direct distance in km if known
- * @returns {Promise<{ success: boolean, data: Object|null, error: string|null, message?: string }>} Standardized response envelope
+ * @returns {Promise<{ success: boolean, data: Object|null, error: string|null, status?: number, code?: string, message?: string }>} Standardized response envelope
  */
 export const getCostEstimate = async (params = {}) => {
   try {
@@ -102,11 +86,7 @@ export const getCostEstimate = async (params = {}) => {
       message: response.data.message || 'Cost estimated successfully',
     };
   } catch (error) {
-    return {
-      success: false,
-      data: null,
-      error: getErrorMessage(error),
-    };
+    return toErrorResult(error);
   }
 };
 
@@ -116,7 +96,7 @@ export const getCostEstimate = async (params = {}) => {
  *
  * @async
  * @param {number|string} rideId - Unique ride identifier
- * @returns {Promise<{ success: boolean, data: Object|null, error: string|null, message?: string }>} Standardized response envelope
+ * @returns {Promise<{ success: boolean, data: Object|null, error: string|null, status?: number, code?: string, message?: string }>} Standardized response envelope
  */
 export const getRideById = async (rideId) => {
   try {
@@ -128,11 +108,7 @@ export const getRideById = async (rideId) => {
       message: response.data.message || 'Ride retrieved successfully',
     };
   } catch (error) {
-    return {
-      success: false,
-      data: null,
-      error: getErrorMessage(error),
-    };
+    return toErrorResult(error);
   }
 };
 
@@ -143,7 +119,7 @@ export const getRideById = async (rideId) => {
  * @async
  * @param {number|string} rideId - Unique ride identifier
  * @param {Object} updateData - Fields to update (e.g. status, departureDateTime, availableSeats)
- * @returns {Promise<{ success: boolean, data: Object|null, error: string|null, message?: string }>} Standardized response envelope
+ * @returns {Promise<{ success: boolean, data: Object|null, error: string|null, status?: number, code?: string, message?: string }>} Standardized response envelope
  */
 export const updateRide = async (rideId, updateData) => {
   try {
@@ -155,11 +131,7 @@ export const updateRide = async (rideId, updateData) => {
       message: response.data.message || 'Ride updated successfully',
     };
   } catch (error) {
-    return {
-      success: false,
-      data: null,
-      error: getErrorMessage(error),
-    };
+    return toErrorResult(error);
   }
 };
 
@@ -169,7 +141,7 @@ export const updateRide = async (rideId, updateData) => {
  *
  * @async
  * @param {number|string} rideId - Unique ride identifier
- * @returns {Promise<{ success: boolean, data: null, error: string|null, message?: string }>} Standardized response envelope
+ * @returns {Promise<{ success: boolean, data: null, error: string|null, status?: number, code?: string, message?: string }>} Standardized response envelope
  */
 export const deleteRide = async (rideId) => {
   try {
@@ -181,10 +153,6 @@ export const deleteRide = async (rideId) => {
       message: response.data.message || 'Ride canceled successfully',
     };
   } catch (error) {
-    return {
-      success: false,
-      data: null,
-      error: getErrorMessage(error),
-    };
+    return toErrorResult(error);
   }
 };

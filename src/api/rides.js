@@ -14,7 +14,7 @@ import { ApiError } from './apiError.js';
  */
 export async function searchRides(filters) {
   const res = await rideApi.searchRides(filters);
-  if (!res.success) throw new ApiError(res.error);
+  if (!res.success) throw new ApiError(res.error, res.status, res.code);
   return res.data;
 }
 
@@ -26,7 +26,7 @@ export async function searchRides(filters) {
  */
 export async function getRideById(rideId) {
   const res = await rideApi.getRideById(rideId);
-  if (!res.success) throw new ApiError(res.error);
+  if (!res.success) throw new ApiError(res.error, res.status, res.code);
   return res.data;
 }
 
@@ -38,7 +38,7 @@ export async function getRideById(rideId) {
  */
 export async function createRide(rideData) {
   const res = await rideApi.createRide(rideData);
-  if (!res.success) throw new ApiError(res.error);
+  if (!res.success) throw new ApiError(res.error, res.status, res.code);
   return res.data;
 }
 
@@ -51,7 +51,7 @@ export async function createRide(rideData) {
  */
 export async function updateRide(rideId, updates) {
   const res = await rideApi.updateRide(rideId, updates);
-  if (!res.success) throw new ApiError(res.error);
+  if (!res.success) throw new ApiError(res.error, res.status, res.code);
   return res.data;
 }
 
@@ -63,6 +63,6 @@ export async function updateRide(rideId, updates) {
  */
 export async function deleteRide(rideId) {
   const res = await rideApi.deleteRide(rideId);
-  if (!res.success) throw new ApiError(res.error);
+  if (!res.success) throw new ApiError(res.error, res.status, res.code);
   return res.data;
 }
