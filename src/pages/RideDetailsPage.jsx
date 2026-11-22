@@ -105,11 +105,13 @@ function RideDetails({ rideId }) {
       <article className="card">
         <div className="driver">
           <span className="avatar" aria-hidden="true">
-            {driver.fullName.charAt(0)}
+            {(driver.fullName ? driver.fullName.charAt(0) : driver.firstName?.charAt(0)) || '?'}
           </span>
           <div>
             <p className="driver-name">
-              {isOwnRide ? `${driver.fullName} (You)` : driver.fullName}{' '}
+              {isOwnRide
+                ? `${driver.fullName || `${driver.firstName || ''} ${driver.lastName || ''}`.trim()} (You)`
+                : driver.fullName || `${driver.firstName || ''} ${driver.lastName || ''}`.trim()}{' '}
               {driver.averageRating != null && (
                 <span className="rating">★ {driver.averageRating.toFixed(1)}</span>
               )}
