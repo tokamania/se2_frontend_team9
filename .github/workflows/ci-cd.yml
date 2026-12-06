@@ -20,9 +20,7 @@ jobs:
       - name: Run Cypress tests
         uses: cypress-io/github-action@v6
         with:
-          start: npm run dev -- --host
-          wait-on: 'http://127.0.0.1:5173'
-          wait-on-timeout: 120
+          command: npm run test:e2e
         env:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
           VITE_DEV_USER_ID: '3'
