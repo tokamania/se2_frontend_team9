@@ -15,14 +15,14 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Wake up Render Backend
-        run: curl -s -o /dev/null --max-time 65 "${{ secrets.VITE_API_URL }}" || true
+        run: curl -s -o /dev/null --max-time 65 "${{ secrets.VITE_API_URL || 'https://uniride-auth-backend.onrender.com/api/v1' }}/rides/search" || true
 
       - name: Run Cypress tests
         uses: cypress-io/github-action@v6
         with:
           command: npm run test:e2e
         env:
-          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          VITE_API_URL: ${{ secrets.VITE_API_URL || 'https://uniride-auth-backend.onrender.com/api/v1' }}
           VITE_DEV_USER_ID: '3'
 
   cd:
