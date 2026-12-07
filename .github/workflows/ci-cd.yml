@@ -14,15 +14,25 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Resolve API URL
+        run: |
+          API_URL="${{ secrets.VITE_API_URL }}"
+          if [ -z "$API_URL" ]; then
+            API_URL="https://uniride-auth-backend.onrender.com/api/v1"
+          elif [[ "$API_URL" != */api/v1 ]]; then
+            API_URL="${API_URL%/}/api/v1"
+          fi
+          echo "RESOLVED_API_URL=$API_URL" >> $GITHUB_ENV
+
       - name: Wake up Render Backend
-        run: curl -s -o /dev/null --max-time 65 "${{ secrets.VITE_API_URL }}" || true
+        run: curl -s -o /dev/null --max-time 65 "$RESOLVED_API_URL/rides/search" || true
 
       - name: Run Cypress tests
         uses: cypress-io/github-action@v6
         with:
           command: npm run test:e2e
         env:
-          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          VITE_API_URL: ${{ env.RESOLVED_API_URL }}
           VITE_DEV_USER_ID: '3'
 
   cd:
