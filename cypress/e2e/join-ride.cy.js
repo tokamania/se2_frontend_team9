@@ -1,6 +1,7 @@
 describe("5.2 Happy Path: Αναζήτηση -> Λεπτομέρειες -> Αίτημα συμμετοχής", () => {
   const apiUrl = (
-    Cypress.expose("apiUrl") || "https://uniride-auth-backend.onrender.com/api/v1"
+    Cypress.expose("apiUrl") ||
+    "https://uniride-auth-backend.onrender.com/api/v1"
   ).replace(/\/$/, "");
 
   const future = new Date(Date.now() + 14 * 24 * 60 * 60 * 1000);
@@ -9,7 +10,7 @@ describe("5.2 Happy Path: Αναζήτηση -> Λεπτομέρειες -> Αί
   let createdRideId;
 
   before(() => {
-    // 1. Ξυπνάμε το backend στο Render (μπορεί να χρειαστεί έως ~60s)
+    // 1. Ξυπνάμε το backend στο Render
     cy.request({
       method: "GET",
       url: `${apiUrl}/rides/search`,
@@ -17,7 +18,7 @@ describe("5.2 Happy Path: Αναζήτηση -> Λεπτομέρειες -> Αί
       failOnStatusCode: false,
     });
 
-    // 2. Δημιουργούμε φρέσκια διαδρομή ως οδηγός 2 για να κάνει αίτημα ο χρήστης 1
+    // 2. Δημιουργούμε φρέσκια διαδρομή ως οδηγός 2 για να κάνει αίτημα ο επιβάτης 3
     cy.request({
       method: "POST",
       url: `${apiUrl}/rides`,
@@ -69,8 +70,14 @@ describe("5.2 Happy Path: Αναζήτηση -> Λεπτομέρειες -> Αί
   });
 
   it("αναζητά διαδρομή, ανοίγει λεπτομέρειες, στέλνει αίτημα και βλέπει Pending Approval", () => {
-    // Οθόνη 1: Αναζήτηση διαδρομής (/ -> /search)
-    cy.visit("/");
+    cy.intercept("POST", "**/rides/*/join-requests").as("createJoinRequest");
+
+    // Βήμα 1: Αναζήτηση διαδρομής ως επιβάτης 3 (/ -> /search)
+    cy.visit("/", {
+      onBeforeLoad(win) {
+        win.localStorage.setItem("uniride_dev_user_id", "3");
+      },
+    });
     cy.url().should("include", "/search");
 
     cy.get('input[name="origin"]').clear().type(origin);
@@ -83,7 +90,7 @@ describe("5.2 Happy Path: Αναζήτηση -> Λεπτομέρειες -> Αί
       .should("be.visible")
       .click();
 
-    // Οθόνη 2: Λεπτομέρειες διαδρομής (/rides/:rideId)
+    // Βήμα 2: Λεπτομέρειες διαδρομής (/rides/:rideId)
     cy.url().should("include", `/rides/${createdRideId}`);
     cy.contains("h1", "Available Ride Details", { timeout: 65000 }).should(
       "be.visible"
@@ -92,8 +99,12 @@ describe("5.2 Happy Path: Αναζήτηση -> Λεπτομέρειες -> Αί
     // Υποβολή αιτήματος συμμετοχής
     cy.contains("button", /Request to Join/i).should("be.visible").click();
 
+    cy.wait("@createJoinRequest", { timeout: 65000 })
+      .its("response.statusCode")
+      .should("be.oneOf", [200, 201]);
+
     // Επιβεβαίωση "Pending Approval"
-    cy.contains("button", /Pending Approval/i, { timeout: 65000 })
+    cy.contains("button", /Pending Approval/i)
       .should("be.visible")
       .and("be.disabled");
   });
