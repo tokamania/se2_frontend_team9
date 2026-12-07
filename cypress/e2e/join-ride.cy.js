@@ -88,6 +88,22 @@ describe("5.2 Happy Path: Αναζήτηση -> Λεπτομέρειες -> Αί
     createCleanRide();
   });
 
+  after(() => {
+    // Καθαρίζουμε τη διαδρομή που δημιούργησε το test (ως οδηγός 2)
+    if (createdRideId) {
+      cy.request({
+        method: "DELETE",
+        url: `${apiUrl}/rides/${createdRideId}`,
+        timeout: 65000,
+        headers: {
+          "X-User-Id": "2",
+          Authorization: "Bearer mock-auth-sso-token-2",
+        },
+        failOnStatusCode: false,
+      });
+    }
+  });
+
   it("αναζητά διαδρομή, ανοίγει λεπτομέρειες, στέλνει αίτημα και βλέπει Pending Approval", () => {
     cy.intercept("POST", "**/rides/*/join-requests").as("createJoinRequest");
 

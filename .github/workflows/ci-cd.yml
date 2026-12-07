@@ -16,7 +16,7 @@ jobs:
 
       - name: Resolve API URL
         run: |
-          API_URL="${{ secrets.VITE_API_URL }}"
+          API_URL="${{ vars.VITE_API_URL }}"
           if [ -z "$API_URL" ]; then
             API_URL="https://uniride-auth-backend.onrender.com/api/v1"
           elif [[ "$API_URL" != */api/v1 ]]; then
@@ -43,5 +43,5 @@ jobs:
     steps:
       - name: Trigger Render Deploy
         run: |
-          curl -X POST "https://api.render.com/v1/services/${{ secrets.RENDER_SERVICE_ID }}/deploys" \
+          curl --fail-with-body -sS -X POST "https://api.render.com/v1/services/${{ secrets.RENDER_SERVICE_ID }}/deploys" \
             -H "Authorization: Bearer ${{ secrets.RENDER_API_KEY }}"
