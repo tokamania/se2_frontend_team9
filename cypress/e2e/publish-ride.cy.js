@@ -8,6 +8,16 @@ describe("5.3 Δημοσίευση διαδρομής (Publish Ride)", () => {
   const futureDate = future.toISOString().slice(0, 10);
   let createdRideId;
 
+  // Ο οδηγός είναι πάντα ο χρήστης 1, ώστε το after() να μπορεί να σβήσει τη διαδρομή
+  // (στο CI το VITE_DEV_USER_ID είναι 3, άρα χωρίς αυτό ο οδηγός θα ήταν ο 3).
+  const visitAsDriver1 = (path) => {
+    cy.visit(path, {
+      onBeforeLoad(win) {
+        win.localStorage.setItem("uniride_dev_user_id", "1");
+      },
+    });
+  };
+
   before(() => {
     // Ξυπνάμε το backend στο Render πριν τρέξει το UI flow
     cy.request({
@@ -35,7 +45,7 @@ describe("5.3 Δημοσίευση διαδρομής (Publish Ride)", () => {
   });
 
   it("εμφανίζει μήνυμα σφάλματος όταν η ημερομηνία/ώρα είναι στο παρελθόν", () => {
-    cy.visit("/rides/new");
+    visitAsDriver1("/rides/new");
 
     cy.get('input[name="startLocation"]').clear().type("Nikis Ave");
     cy.get('input[name="date"]').type("2020-01-01");
@@ -54,7 +64,7 @@ describe("5.3 Δημοσίευση διαδρομής (Publish Ride)", () => {
   it("δημοσιεύει νέα διαδρομή και εμφανίζει Ride Published Successfully!", () => {
     cy.intercept("POST", "**/rides").as("createRide");
 
-    cy.visit("/rides/new");
+    visitAsDriver1("/rides/new");
     cy.contains("h1", "Publish Ride").should("be.visible");
 
     cy.get('input[name="startLocation"]').clear().type("Nikis Ave");

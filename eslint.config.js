@@ -18,4 +18,12 @@ export default defineConfig([
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
   },
+  {
+    // Cypress tests: describe/it/cy/Cypress are globals provided by Cypress
+    files: ['cypress/**/*.js', 'cypress.config.js'],
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node, ...globals.mocha, cy: 'readonly', Cypress: 'readonly', expect: 'readonly', assert: 'readonly' },
+    },
+    rules: { 'no-unused-vars': ['error', { args: 'none' }] },
+  },
 ])
