@@ -12,10 +12,10 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { deleteRide } from '../api/rides.js';
-import Alert from '../components/Alert.jsx';
+import { Alert, DriverSummary, RouteDetails } from '../components/index.js';
 import useJoinRequests from '../hooks/useJoinRequests.js';
 import useRideDetails from '../hooks/useRideDetails.js';
-import { formatDateTime, formatPrice } from '../utils/formatters.js';
+import { formatPrice } from '../utils/formatters.js';
 
 /**
  * The key makes React create a fresh RideDetails when the id in the URL
@@ -88,9 +88,8 @@ function RideDetails({ rideId }) {
     );
   }
 
-  const { route, car } = ride;
+  const { car } = ride;
   const isOwnRide = currentUser.userId === ride.driverId;
-  const stops = route.waypoints?.map((w) => w.stopName).join(', ');
 
   return (
     <section>
@@ -103,61 +102,9 @@ function RideDetails({ rideId }) {
       <h1>{isOwnRide ? 'Your Ride' : 'Available Ride Details'}</h1>
 
       <article className="card">
-        <div className="driver">
-          <span className="avatar" aria-hidden="true">
-            {(driver.fullName ? driver.fullName.charAt(0) : driver.firstName?.charAt(0)) || '?'}
-          </span>
-          <div>
-            <p className="driver-name">
-              {isOwnRide
-                ? `${driver.fullName || `${driver.firstName || ''} ${driver.lastName || ''}`.trim()} (You)`
-                : driver.fullName || `${driver.firstName || ''} ${driver.lastName || ''}`.trim()}{' '}
-              {driver.averageRating != null && (
-                <span className="rating">★ {driver.averageRating.toFixed(1)}</span>
-              )}
-              {driver.isVerified && <span className="verified"> ✓ Verified</span>}
-            </p>
-            {car && (
-              <p className="muted">
-                {car.model} ({car.licensePlate})
-              </p>
-            )}
-          </div>
-        </div>
+        <DriverSummary driver={driver} car={car} isOwnRide={isOwnRide} />
 
-        <h2 className="section-title">Route Details</h2>
-        <dl className="details">
-          <dt>Route</dt>
-          <dd>
-            {route.startLocation} → {route.endLocation}
-          </dd>
-          {stops && (
-            <>
-              <dt>Stops</dt>
-              <dd>{stops}</dd>
-            </>
-          )}
-          <dt>Departure</dt>
-          <dd>{formatDateTime(ride.departureDateTime)}</dd>
-          {route.estimatedDuration != null && (
-            <>
-              <dt>Duration</dt>
-              <dd>{route.estimatedDuration} mins</dd>
-            </>
-          )}
-          {route.distanceKm != null && (
-            <>
-              <dt>Distance</dt>
-              <dd>{route.distanceKm} km</dd>
-            </>
-          )}
-        </dl>
-
-        <ul className="ride-card-tags">
-          <li>{ride.smokingAllowed ? 'Smoking' : 'No smoking'}</li>
-          <li>{ride.petsAllowed ? 'Pets' : 'No pets'}</li>
-          {ride.womenOnly && <li>Women only</li>}
-        </ul>
+        <RouteDetails ride={ride} />
 
         <h2 className="section-title">Price and Join Request</h2>
         {actionError && <Alert type="error">{actionError}</Alert>}
