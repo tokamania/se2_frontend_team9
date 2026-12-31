@@ -1,9 +1,14 @@
+// E2E Tests (Task 5.4 - User Story S-4): αξιολόγηση οδηγού και διαχείριση σφαλμάτων υποβολής.
+// Καλύπτει: (1) απαγόρευση αξιολόγησης πριν την ολοκλήρωση της διαδρομής και
+// (2) έλεγχο απενεργοποιημένου submit με 0 αστέρια, modal απόρριψης σχολίου (422) και alert σφάλματος API (400).
+// Αναμενόμενο αποτέλεσμα: σωστή ενημέρωση του UI σε κάθε περίπτωση περιορισμού ή σφάλματος.
 describe("5.4 Αξιολόγηση Οδηγού & Έλεγχος Σφαλμάτων (Rate Ride)", () => {
   const apiUrl = (
     Cypress.expose("apiUrl") ||
     "https://uniride-auth-backend.onrender.com/api/v1"
   ).replace(/\/$/, "");
 
+  // Επίσκεψη σελίδας ως επιβάτης 3 μέσω localStorage πριν τη φόρτωση της εφαρμογής
   const visitAsPassenger3 = (path) => {
     cy.visit(path, {
       onBeforeLoad(win) {
@@ -22,15 +27,20 @@ describe("5.4 Αξιολόγηση Οδηγού & Έλεγχος Σφαλμάτ�
     });
   });
 
+  // Σενάριο 1: προσπάθεια πρόσβασης στη φόρμα αξιολόγησης για μη ολοκληρωμένη διαδρομή.
+  // Αναμενόμενο αποτέλεσμα: εμφάνιση ενημερωτικού μηνύματος ότι απαιτείται ολοκλήρωση της διαδρομής.
   it("δεν επιτρέπει αξιολόγηση σε διαδρομή που δεν έχει ολοκληρωθεί", () => {
     // Η διαδρομή 101 έχει status SCHEDULED
     visitAsPassenger3("/rides/101/rate");
 
+    // Επιβεβαίωση του μηνύματος περιορισμού αξιολόγησης
     cy.contains("You can rate this ride once it has been completed.", {
       timeout: 65000,
     }).should("be.visible");
   });
 
+  // Σενάριο 2: έλεγχος υποχρεωτικής βαθμολογίας και απόκρισης UI σε σφάλματα 422 και 400.
+  // Αναμενόμενο αποτέλεσμα: ενεργοποίηση submit μόνο με αστέρια, εμφάνιση/κλείσιμο modal στο 422 και alert στο 400.
   it("κρατά απενεργοποιημένο το Submit Rating χωρίς αστέρια και εμφανίζει σφάλμα σε αποτυχημένη υποβολή", () => {
     // Η διαδρομή 103 έχει status COMPLETED (οδηγός 1)
     visitAsPassenger3("/rides/103/rate");
@@ -65,6 +75,7 @@ describe("5.4 Αξιολόγηση Οδηγού & Έλεγχος Σφαλμάτ�
     cy.get("textarea").type("Inappropriate test comment");
     cy.contains("button", /^Submit Rating$/i).click();
 
+    // Επαλήθευση εμφάνισης του modal αποκλεισμού και κλείσιμό του με το κουμπί OK
     cy.wait("@blockedRating");
     cy.contains("Submission Blocked").should("be.visible");
     cy.contains("Comment blocked due to inappropriate language.").should(
@@ -87,6 +98,7 @@ describe("5.4 Αξιολόγηση Οδηγού & Έλεγχος Σφαλμάτ�
       },
     }).as("failedRating");
 
+    // Υποβολή και επιβεβαίωση εμφάνισης του μηνύματος σφάλματος από το API
     cy.contains("button", /^Submit Rating$/i).click();
     cy.wait("@failedRating");
     cy.contains("You can only rate rides you participated in.").should(
